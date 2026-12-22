@@ -11,12 +11,13 @@
   --line: #9dbccd;
   --text: 'Sofia Sans Variable', system-ui, sans-serif;
   --display: 'Sofia Sans Condensed Variable', 'Sofia Sans Variable', sans-serif;
-  /* Side margins grow on big monitors so content stays within 96rem. */
-  --gutter: max(clamp(1.25rem, 5vw, 5.5rem), (100vw - 96rem) / 2);
+  /* Side margins grow on big monitors so content stays within 104rem. */
+  --gutter: max(clamp(1.25rem, 5vw, 5.5rem), (100vw - 104rem) / 2);
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* Everything is sized in rem, so this scales the whole page up on big monitors. */
+html { font-size: clamp(100%, 66% + .4vw, 135%); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { background: var(--deep); color: var(--ink); font: 400 1.125rem/1.55 var(--text); }
 p { max-width: 34em; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
