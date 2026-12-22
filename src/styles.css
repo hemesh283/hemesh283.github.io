@@ -11,7 +11,8 @@
   --line: #9dbccd;
   --text: 'Sofia Sans Variable', system-ui, sans-serif;
   --display: 'Sofia Sans Condensed Variable', 'Sofia Sans Variable', sans-serif;
-  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+  /* Side margins grow on big monitors so content stays within 96rem. */
+  --gutter: max(clamp(1.25rem, 5vw, 5.5rem), (100vw - 96rem) / 2);
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -38,7 +39,7 @@ a.primary:hover, button.primary:hover { background: var(--mark); border-color: v
 .primary:disabled { opacity: .5; cursor: default; }
 
 /* Hero */
-.hero { display: grid; grid-template-columns: minmax(24rem, 43%) 1fr; min-height: min(100svh, 60rem); background: var(--land); }
+.hero { display: grid; grid-template-columns: minmax(24rem, 43%) 1fr; min-height: min(100svh, 60rem, 63vw); background: var(--land); }
 .intro { display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; padding: 1.75rem 2rem 2rem var(--gutter); }
 nav { display: flex; gap: 1.5rem; font-weight: 600; }
 nav a { padding: .4rem 0; text-decoration: none; }
@@ -49,7 +50,9 @@ h1 { font-size: clamp(3.4rem, 7.1vw, 6.9rem); line-height: .86; }
 .aside { font-size: 1rem; line-height: 1.45; font-style: italic; max-width: 31em; }
 
 .chart { position: relative; min-height: 26rem; overflow: hidden; }
-.chart > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Always fit the full height, so the top and bottom are never cut off.
+   Any spare width on the left is simply more land. */
+.chart > svg { position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 760 / 700; }
 .deep { fill: var(--deep); }
 .land { fill: var(--land); stroke: var(--ink); stroke-width: 1.6; }
 .shelf-1 { fill: var(--shallow); stroke: var(--shallow); stroke-width: 90; stroke-linejoin: round; }
@@ -160,7 +163,7 @@ footer p { margin-top: .9rem; }
   .intro { padding: 1rem var(--gutter) 1rem; gap: 2rem; }
   .aside { display: none; }
   .chart { display: flex; flex-direction: column; min-height: 0; }
-  .chart > svg { position: static; height: auto; aspect-ratio: 500 / 515; }
+  .chart > svg { position: static; width: 100%; height: auto; aspect-ratio: 500 / 515; }
   .shelf-1 { stroke-width: 56; }
   .shelf-2 { stroke-width: 130; }
   .actions { flex-wrap: nowrap; gap: .5rem; }
