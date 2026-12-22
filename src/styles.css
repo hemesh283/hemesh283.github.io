@@ -157,11 +157,16 @@ footer p { margin-top: .9rem; }
 @media (max-width: 52rem) {
   body { font-size: 1.0625rem; }
   .hero { display: block; }
-  .intro { padding: 1rem var(--gutter) 2rem; gap: 2rem; }
+  .intro { padding: 1rem var(--gutter) 1rem; gap: 2rem; }
   .aside { display: none; }
   .chart { display: flex; flex-direction: column; min-height: 0; }
-  .chart > svg { position: static; height: auto; aspect-ratio: 1 / .92; }
-  .helm { position: static; width: 100%; border-width: 1.6px 0; padding: 1.1rem var(--gutter) 1.3rem; }
+  .chart > svg { position: static; height: auto; aspect-ratio: 500 / 515; }
+  .shelf-1 { stroke-width: 56; }
+  .shelf-2 { stroke-width: 130; }
+  .actions { flex-wrap: nowrap; gap: .5rem; }
+  .actions a { flex: 1 1 auto; padding-inline: .5rem; text-align: center; white-space: nowrap; }
+  .helm { position: static; width: 100%; border: 0; padding: .25rem var(--gutter) 1.75rem; }
+  .helm-buttons button { flex: 1 1 auto; padding-inline: .5rem; white-space: nowrap; }
   .pair { grid-template-columns: 1fr; }
 }
 @media (max-width: 34rem) {
