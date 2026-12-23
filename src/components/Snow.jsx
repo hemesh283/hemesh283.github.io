@@ -3,6 +3,8 @@ import './Snow.css'
 
 const DECEMBER = 11 // months count from 0
 const KEY = 'snow'
+const REACH = 110 // how close the pointer must be to push a flake, in pixels
+const PUFF = 16 // extra flakes thrown out by a click or tap
 
 // It snows in December, unless the visitor turned it off or prefers less motion.
 function startsOn() {
@@ -21,6 +23,8 @@ const newFlake = (width, height, fromTop) => {
     size,
     fall: 14 + size * 11, // bigger flakes look closer, so they fall faster
     sway: Math.random() * Math.PI * 2,
+    vx: 0, // speed from being pushed, which fades away
+    vy: 0,
   }
 }
 
@@ -30,7 +34,9 @@ function Flakes() {
   useEffect(() => {
     const el = canvas.current
     const ctx = el.getContext('2d')
-    let width, height, flakes, frame, last
+    let width, height, count, flakes, frame, last
+    let pointer = null // { x, y, vx, vy }
+    let scrollY = window.scrollY
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2)
@@ -39,10 +45,42 @@ function Flakes() {
       el.width = width * ratio
       el.height = height * ratio
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-      const count = Math.min(110, Math.round(width / 14))
+      count = Math.min(110, Math.round(width / 14))
       flakes ??= []
       while (flakes.length < count) flakes.push(newFlake(width, height))
       flakes.length = count
+    }
+
+    // Moving the pointer sweeps nearby flakes along with it.
+    const move = (e) => {
+      const from = pointer ?? { x: e.clientX, y: e.clientY }
+      pointer = { x: e.clientX, y: e.clientY, vx: e.clientX - from.x, vy: e.clientY - from.y }
+      for (const f of flakes) {
+        const dx = f.x - pointer.x
+        const dy = f.y - pointer.y
+        const distance = Math.hypot(dx, dy) || 1
+        if (distance > REACH) continue
+        const push = 1 - distance / REACH
+        f.vx += ((dx / distance) * 45 + pointer.vx * 5) * push
+        f.vy += ((dy / distance) * 45 + pointer.vy * 5) * push
+      }
+    }
+    const leave = () => { pointer = null }
+
+    // A click or tap throws out a puff of snow.
+    const puff = (e) => {
+      for (let i = 0; i < PUFF && flakes.length < count + PUFF * 5; i++) {
+        const angle = Math.random() * Math.PI * 2
+        const speed = 90 + Math.random() * 190
+        flakes.push({ ...newFlake(width, height), x: e.clientX, y: e.clientY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 60 })
+      }
+    }
+
+    // Scrolling lifts or drops the snow, as if you moved through it.
+    const scroll = () => {
+      const by = Math.max(-60, Math.min(60, window.scrollY - scrollY))
+      scrollY = window.scrollY
+      for (const f of flakes) f.vy -= by * f.size * 0.7
     }
 
     const draw = (now) => {
@@ -53,22 +91,36 @@ function Flakes() {
       ctx.strokeStyle = 'rgba(94, 140, 168, 0.55)' // keeps flakes visible over white water
       ctx.lineWidth = 0.9
       flakes.forEach((f, i) => {
-        f.y += f.fall * dt
+        const speed = Math.hypot(f.vx, f.vy)
+        if (speed > 520) { f.vx *= 520 / speed; f.vy *= 520 / speed }
         f.sway += dt
-        f.x += Math.sin(f.sway) * 12 * dt
-        if (f.y > height + 10 || f.x > width + 20 || f.x < -20) flakes[i] = f = newFlake(width, height, true)
+        f.x += (Math.sin(f.sway) * 12 + f.vx) * dt
+        f.y += (f.fall + f.vy) * dt
+        const fade = Math.exp(-2.4 * dt)
+        f.vx *= fade
+        f.vy *= fade
+        if (f.y > height + 10 || f.y < -60 || f.x > width + 20 || f.x < -20) {
+          // Puff flakes leave for good. The rest start again from the top.
+          if (flakes.length > count) { f.gone = true; return }
+          flakes[i] = f = newFlake(width, height, true)
+        }
         ctx.beginPath()
         ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2)
         ctx.fill()
         ctx.stroke()
       })
+      if (flakes.length > count) flakes = flakes.filter((f) => !f.gone)
       frame = requestAnimationFrame(draw)
     }
 
     resize()
-    window.addEventListener('resize', resize)
+    const events = { resize, scroll, pointermove: move, pointerdown: puff, pointerout: (e) => { if (!e.relatedTarget) leave() } }
+    Object.entries(events).forEach(([name, fn]) => window.addEventListener(name, fn, { passive: true }))
     frame = requestAnimationFrame(draw)
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', resize) }
+    return () => {
+      cancelAnimationFrame(frame)
+      Object.entries(events).forEach(([name, fn]) => window.removeEventListener(name, fn))
+    }
   }, [])
 
   return <canvas ref={canvas} className="snow" aria-hidden="true" />
