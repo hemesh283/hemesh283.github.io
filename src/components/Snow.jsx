@@ -39,9 +39,12 @@ function Flakes() {
     let scrollY = window.scrollY
 
     const resize = () => {
+      // Phones hide the address bar while scrolling, which fires resize over and
+      // over. The canvas is already sized for that, so only redo it on a real change.
+      if (el.clientWidth === width && el.clientHeight === height) return
       const ratio = Math.min(window.devicePixelRatio || 1, 2)
-      width = window.innerWidth
-      height = window.innerHeight
+      width = el.clientWidth
+      height = el.clientHeight
       el.width = width * ratio
       el.height = height * ratio
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
@@ -76,16 +79,25 @@ function Flakes() {
       }
     }
 
-    // Scrolling lifts or drops the snow, as if you moved through it.
-    const scroll = () => {
-      const by = Math.max(-60, Math.min(60, window.scrollY - scrollY))
+    // Scrolling slides the snow a little with the page. Bigger, closer flakes
+    // slide further. It stops when the page stops, and flakes that leave one
+    // edge come back on the other, so the snow never thins out.
+    const followScroll = () => {
+      const by = window.scrollY - scrollY
+      if (!by) return
       scrollY = window.scrollY
-      for (const f of flakes) f.vy -= by * f.size * 0.7
+      const span = height + 20
+      for (const f of flakes) {
+        const y = f.y + 10 - by * f.size * 0.09
+        if (y < 0 || y > span) f.x = Math.random() * width
+        f.y = (((y % span) + span) % span) - 10
+      }
     }
 
     const draw = (now) => {
       const dt = Math.min((now - (last ?? now)) / 1000, 0.05)
       last = now
+      followScroll()
       ctx.clearRect(0, 0, width, height)
       ctx.fillStyle = '#ffffff'
       ctx.strokeStyle = 'rgba(94, 140, 168, 0.55)' // keeps flakes visible over white water
@@ -114,7 +126,7 @@ function Flakes() {
     }
 
     resize()
-    const events = { resize, scroll, pointermove: move, pointerdown: puff, pointerout: (e) => { if (!e.relatedTarget) leave() } }
+    const events = { resize, pointermove: move, pointerdown: puff, pointerout: (e) => { if (!e.relatedTarget) leave() } }
     Object.entries(events).forEach(([name, fn]) => window.addEventListener(name, fn, { passive: true }))
     frame = requestAnimationFrame(draw)
     return () => {
