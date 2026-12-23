@@ -1,6 +1,7 @@
 import Chart from './components/Chart.jsx'
 import ForgedRequests from './components/ForgedRequests.jsx'
 import GoldLedger from './components/GoldLedger.jsx'
+import Snow from './components/Snow.jsx'
 import { links, recognition, skills, smallerProjects } from './data.js'
 
 const SHOTS = [
@@ -12,6 +13,7 @@ const SHOTS = [
 export default function App() {
   return (
     <>
+      <Snow />
       <a className="skip" href="#work">Skip to projects</a>
 
       <header className="hero">
