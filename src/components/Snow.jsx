@@ -5,6 +5,7 @@ const DECEMBER = 11 // months count from 0
 const KEY = 'snow'
 const REACH = 110 // how close the pointer must be to push a flake, in pixels
 const PUFF = 16 // extra flakes thrown out by a click or tap
+const PHONE = 700 // screens narrower than this get lighter snow
 
 // It snows in December, unless the visitor turned it off or prefers less motion.
 function startsOn() {
@@ -16,7 +17,7 @@ function startsOn() {
 }
 
 const newFlake = (width, height, fromTop) => {
-  const size = 1.4 + Math.random() * 2.6
+  const size = (1.4 + Math.random() * 2.6) * (width < PHONE ? 0.8 : 1)
   return {
     x: Math.random() * width,
     y: fromTop ? -10 : Math.random() * height,
@@ -48,7 +49,7 @@ function Flakes() {
       el.width = width * ratio
       el.height = height * ratio
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-      count = Math.min(110, Math.round(width / 14))
+      count = width < PHONE ? Math.round(width / 28) : Math.min(110, Math.round(width / 14))
       flakes ??= []
       while (flakes.length < count) flakes.push(newFlake(width, height))
       flakes.length = count
@@ -72,7 +73,8 @@ function Flakes() {
 
     // A click or tap throws out a puff of snow.
     const puff = (e) => {
-      for (let i = 0; i < PUFF && flakes.length < count + PUFF * 5; i++) {
+      const amount = width < PHONE ? PUFF / 2 : PUFF
+      for (let i = 0; i < amount && flakes.length < count + amount * 5; i++) {
         const angle = Math.random() * Math.PI * 2
         const speed = 90 + Math.random() * 190
         flakes.push({ ...newFlake(width, height), x: e.clientX, y: e.clientY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 60 })
